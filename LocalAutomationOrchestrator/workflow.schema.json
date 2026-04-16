@@ -1,0 +1,42 @@
+﻿{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Local Automation Orchestrator Workflow",
+  "type": "object",
+  "required": ["entry", "steps"],
+  "properties": {
+    "name": { "type": "string" },
+    "entry": { "type": "string" },
+    "variables": {
+      "type": "object",
+      "additionalProperties": { "type": ["string", "number", "boolean"] }
+    },
+    "steps": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["type"],
+        "properties": {
+          "type": { "type": "string" },
+          "name": { "type": "string" },
+          "timeoutSeconds": { "type": "integer" },
+          "nextStepId": { "type": "string" },
+          "rollbackStepId": { "type": "string" },
+          "retry": {
+            "type": "object",
+            "properties": {
+              "maxAttempts": { "type": "integer" },
+              "delaySeconds": { "type": "integer" }
+            }
+          },
+          "transitions": {
+            "type": "object",
+            "additionalProperties": { "type": "string" }
+          },
+          "inputs": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  }
+}

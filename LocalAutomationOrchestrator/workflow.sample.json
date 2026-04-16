@@ -1,0 +1,53 @@
+﻿{
+  "name": "Sample Local Automation",
+  "entry": "checkSite",
+  "variables": {
+    "archiveName": "sample-output.zip",
+    "serviceName": "Spooler"
+  },
+  "steps": {
+    "checkSite": {
+      "type": "httpCheck",
+      "timeoutSeconds": 30,
+      "retry": {
+        "maxAttempts": 2,
+        "delaySeconds": 2
+      },
+      "inputs": {
+        "url": "https://example.com",
+        "expectedStatusCodes": [200]
+      },
+      "nextStepId": "runCommand",
+      "rollbackStepId": "inspectService"
+    },
+    "runCommand": {
+      "type": "command",
+      "timeoutSeconds": 30,
+      "inputs": {
+        "shell": "powershell",
+        "command": "Write-Output \"Execution {{runtime.executionId}}\"",
+        "workingDirectory": "{{runtime.currentDirectory}}"
+      },
+      "transitions": {
+        "success": "zipWorkspace",
+        "failure": "inspectService"
+      }
+    },
+    "zipWorkspace": {
+      "type": "zip",
+      "inputs": {
+        "sourcePath": ".",
+        "destinationPath": ".\\{{archiveName}}",
+        "overwrite": true
+      },
+      "nextStepId": "inspectService"
+    },
+    "inspectService": {
+      "type": "service",
+      "inputs": {
+        "serviceName": "{{serviceName}}",
+        "action": "query"
+      }
+    }
+  }
+}
